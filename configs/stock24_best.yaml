@@ -1,0 +1,54 @@
+# 股票预测配置 —— 阶段三参数扫描最优组合（24 只 A 股，6 板块）
+# 由 stock24.yaml 派生：embed_dim 16→8（B 组扫描最优）
+# lr / enc_depth / mask_ratio 经扫描确认为默认值即最优
+# 相对路径均基于本配置文件所在目录（configs/）解析
+dataset:
+  source: "npz"
+  root: "../data/stock_data24"
+  name: "stock24"
+  input_window: 20
+  output_window: 5
+  train_ratio: 0.7
+  val_ratio: 0.15
+  time_interval: 86400
+  raw_path: "../data/stock_data24/raw.npy"
+  feature_cols: ["Close", "Volume", "RSI", "MACD", "BB_Position", "ATR", "Returns"]
+  add_technical_indicators: true
+
+model:
+  embed_dim: 8                   # ← 扫描最优（MAE 7.31 vs 默认 16 的 7.44）
+  skip_dim: 64
+  lape_dim: 4
+  enc_depth: 1                   # ← 扫描确认最优（越深越差）
+  head_dim: 4
+  spatial_heads_per_kind: 1
+  temporal_heads_per_kind: 1
+  mlp_ratio: 2.0
+  drop: 0.1
+  attn_drop: 0.05
+  mask_ratio: 0.1                # ← 扫描确认最优
+  short_lambda: 3
+  long_topk: 5
+  n_prototypes: 4
+  shm_temp: 0.5
+  aug_percent: 0.1
+  use_ssl: false
+  output_dim: 1
+
+train:
+  epochs: 20
+  batch_size: 16
+  lr: 0.001                      # ← 扫描确认最优
+  weight_decay: 0.00001
+  grad_clip: 1.0
+  early_stop_patience: 20
+  use_dwa: false
+  dwa_temp: 4.0
+  ssl_loss_weight: 1.0            # 静态 SSL 损失权重（仅 SSL 版有效；监督版 l_s=l_t=0 不受影响）
+  log_every: 5
+  device: "cpu"
+  ckpt_dir: "checkpoints/stock24_best"
+  num_workers: 0
+  monitor: "pred"
+
+cache_dir: "cache"

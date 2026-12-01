@@ -1,0 +1,60 @@
+# 阶段三 SSL 改进 A —— 预测一致性自监督（主方案）
+# 与 stock24_best.yaml 完全同构、同超参(embed_dim=8/lr=1e-3/...)、同数据、同 seed 口径。
+# 结构性差异仅三处：
+#   use_ssl=true            启用双视图
+#   use_consistency=true    l_s 槽位改为 pred1/pred2 预测一致性（SmoothL1），替代 SwAV 聚类
+#   use_thm=false           关闭时间鉴别器（诊断证明它作用在中间表示、与价格弱相关）
+# 效果：SSL 约束全部下沉到价格预测空间，与 l_p 同向，不再有表示层 SSL 的梯度竞争。
+# 相对路径均基于本配置文件所在目录（configs/）解析
+dataset:
+  source: "npz"
+  root: "../data/stock_data24"
+  name: "stock24"
+  input_window: 20
+  output_window: 5
+  train_ratio: 0.7
+  val_ratio: 0.15
+  time_interval: 86400
+  raw_path: "../data/stock_data24/raw.npy"
+  feature_cols: ["Close", "Volume", "RSI", "MACD", "BB_Position", "ATR", "Returns"]
+  add_technical_indicators: true
+
+model:
+  embed_dim: 8
+  skip_dim: 64
+  lape_dim: 4
+  enc_depth: 1
+  head_dim: 4
+  spatial_heads_per_kind: 1
+  temporal_heads_per_kind: 1
+  mlp_ratio: 2.0
+  drop: 0.1
+  attn_drop: 0.05
+  mask_ratio: 0.1
+  short_lambda: 3
+  long_topk: 5
+  n_prototypes: 4
+  shm_temp: 0.5
+  aug_percent: 0.15               # 一致性任务需要适度扰动才有信号；0.1→0.15 温和加大
+  use_ssl: true
+  use_consistency: true           # ← 方案 A 核心：预测一致性替代 SwAV
+  use_thm: false                  # ← 关闭时间鉴别器（纯预测一致性）
+  output_dim: 1
+
+train:
+  epochs: 20
+  batch_size: 16
+  lr: 0.001
+  weight_decay: 0.00001
+  grad_clip: 1.0
+  early_stop_patience: 20
+  use_dwa: false
+  dwa_temp: 4.0
+  ssl_loss_weight: 1.0            # l_pc 与 l_p 同空间同量级，等权即可（无需大幅调权）
+  log_every: 5
+  device: "cpu"
+  ckpt_dir: "checkpoints/stock24_cons"
+  num_workers: 0
+  monitor: "pred"
+
+cache_dir: "cache"

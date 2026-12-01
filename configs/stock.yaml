@@ -1,0 +1,51 @@
+# 股票预测配置 —— 纯监督 baseline（SSL 关闭）
+# 相对路径均基于本配置文件所在目录（configs/）解析
+dataset:
+  source: "npz"                    # npz｜yfinance｜synthetic
+  root: "../data/stock_data"       # 相对于 configs/，指向 stock_prediction/data/stock_data
+  name: "stock5"                   # 缓存文件前缀：stock5_hop.npy / stock5_dtw.npy
+  input_window: 20
+  output_window: 5
+  train_ratio: 0.7
+  val_ratio: 0.15
+  time_interval: 86400             # 日线：一天 86400 秒
+  raw_path: "../data/stock_data/raw.npy"   # 原始对齐序列 (T,N,F)，用于计算长程 DTW 掩码
+  feature_cols: ["Close", "Volume", "RSI", "MACD", "BB_Position", "ATR", "Returns"]
+  add_technical_indicators: true
+
+model:
+  embed_dim: 16
+  skip_dim: 64
+  lape_dim: 4
+  enc_depth: 1
+  head_dim: 4
+  spatial_heads_per_kind: 1
+  temporal_heads_per_kind: 1
+  mlp_ratio: 2.0
+  drop: 0.1
+  attn_drop: 0.05
+  mask_ratio: 0.1
+  short_lambda: 3
+  long_topk: 5
+  n_prototypes: 4
+  shm_temp: 0.5
+  aug_percent: 0.1
+  use_ssl: false                   # 已修正：原为 "flase"，YAML 当作字符串→Python 判为真，SSL 被意外开启
+  output_dim: 1
+
+train:
+  epochs: 20
+  batch_size: 16
+  lr: 0.001
+  weight_decay: 0.00001
+  grad_clip: 1.0
+  early_stop_patience: 20
+  use_dwa: false
+  dwa_temp: 4.0
+  log_every: 5
+  device: "cpu"
+  ckpt_dir: "checkpoints/baseline_supervised"   # 与 SSL 版分开，避免 best.pt 互相覆盖
+  num_workers: 0
+  monitor: "pred"                  # early stopping 依据：pred=仅预测损失｜total=混合损失
+
+cache_dir: "cache"

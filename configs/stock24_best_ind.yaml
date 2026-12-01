@@ -1,0 +1,56 @@
+# 阶段五：行业图谱先验配置（方案 A）
+# 相对 stock24_best.yaml 仅两处改动：
+#   1. dataset.root 指向行业混合邻接数据目录 stock_data24_ind
+#   2. dataset.name 改为 stock24_ind —— 关键！否则 lap/hop 缓存命中旧 baseline 文件，
+#      导致行业邻接的改动完全不生效（cache 文件名以 name 为前缀）。
+# 其余超参、模型结构、开关与 baseline 逐位一致，保证配对干净。
+dataset:
+  source: "npz"
+  root: "../data/stock_data24_ind"
+  name: "stock24_ind"
+  input_window: 20
+  output_window: 5
+  train_ratio: 0.7
+  val_ratio: 0.15
+  time_interval: 86400
+  raw_path: "../data/stock_data24_ind/raw.npy"
+  feature_cols: ["Close", "Volume", "RSI", "MACD", "BB_Position", "ATR", "Returns"]
+  add_technical_indicators: true
+
+model:
+  embed_dim: 8
+  skip_dim: 64
+  lape_dim: 4
+  enc_depth: 1
+  head_dim: 4
+  spatial_heads_per_kind: 1
+  temporal_heads_per_kind: 1
+  mlp_ratio: 2.0
+  drop: 0.1
+  attn_drop: 0.05
+  mask_ratio: 0.1
+  short_lambda: 3
+  long_topk: 5
+  n_prototypes: 4
+  shm_temp: 0.5
+  aug_percent: 0.1
+  use_ssl: false
+  output_dim: 1
+
+train:
+  epochs: 20
+  batch_size: 16
+  lr: 0.001
+  weight_decay: 0.00001
+  grad_clip: 1.0
+  early_stop_patience: 20
+  use_dwa: false
+  dwa_temp: 4.0
+  ssl_loss_weight: 1.0
+  log_every: 5
+  device: "cpu"
+  ckpt_dir: "checkpoints/stock24_best_ind"
+  num_workers: 0
+  monitor: "pred"
+
+cache_dir: "cache"

@@ -1,0 +1,2 @@
+﻿holdout_sector,holdout_stocks,best_val_masked,best_epoch,seconds,MAE,RMSE,MAPE,Direction_Accuracy,Sharpe_Ratio,group
+医药医疗,"600276,300760,000538,603259",1.713824,20,56.8,29.9466,33.6377,36.7433,59.5620,-0.0292,ind

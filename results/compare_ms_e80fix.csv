@@ -1,0 +1,7 @@
+﻿seed,group,epochs,use_multiscale,ms_aggregate,n_params,best_epoch,final_l_p,MAE,RMSE,MAPE,Direction_Accuracy
+49,single,80,False,-,2506,74,0.02858,5.3583,14.6910,10.3892,59.8905
+49,ms_gate,80,True,gate,6861,70,0.03070,4.6540,12.1098,9.2591,58.8504
+52,single,80,False,-,2506,44,0.02011,4.8792,13.3048,7.7118,59.8723
+52,ms_gate,80,True,gate,6861,79,0.02400,4.0116,11.1554,6.1133,59.4708
+60,single,80,False,-,2506,58,0.03364,4.8656,12.6267,8.8911,60.4562
+60,ms_gate,80,True,gate,6861,57,0.03143,5.3377,13.0099,11.7659,59.0876

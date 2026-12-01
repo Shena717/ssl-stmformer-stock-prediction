@@ -1,0 +1,60 @@
+# 阶段四：多尺度时间编码（监督版，作为多尺度消融主配置）
+# 基于 stock24_best.yaml（阶段三最优）派生，唯一结构差异是开启多尺度。
+# 尺度 1x 复用原 encoder（保证与单尺度 baseline 种子可复现），2x/4x 独立轻量分支。
+# 关闭 use_multiscale 即完全退回 stock24_best，零副作用。
+dataset:
+  source: "npz"
+  root: "../data/stock_data24"
+  name: "stock24"
+  input_window: 20
+  output_window: 5
+  train_ratio: 0.7
+  val_ratio: 0.15
+  time_interval: 86400
+  raw_path: "../data/stock_data24/raw.npy"
+  feature_cols: ["Close", "Volume", "RSI", "MACD", "BB_Position", "ATR", "Returns"]
+  add_technical_indicators: true
+
+model:
+  embed_dim: 8
+  skip_dim: 64
+  lape_dim: 4
+  enc_depth: 1
+  head_dim: 4
+  spatial_heads_per_kind: 1
+  temporal_heads_per_kind: 1
+  mlp_ratio: 2.0
+  drop: 0.1
+  attn_drop: 0.05
+  mask_ratio: 0.1
+  short_lambda: 3
+  long_topk: 5
+  n_prototypes: 4
+  shm_temp: 0.5
+  aug_percent: 0.1
+  use_ssl: false
+  output_dim: 1
+  # 阶段四新增
+  use_multiscale: true
+  ms_scales: [1, 2, 4]
+  ms_aggregate: "gate"       # gate / sum / cat（消融时可 --set 覆盖）
+  ms_downsample: "stride"    # stride / avg
+  ms_coarse_depth: 1
+
+train:
+  epochs: 20
+  batch_size: 16
+  lr: 0.001
+  weight_decay: 0.00001
+  grad_clip: 1.0
+  early_stop_patience: 20
+  use_dwa: false
+  dwa_temp: 4.0
+  ssl_loss_weight: 1.0
+  log_every: 5
+  device: "cpu"
+  ckpt_dir: "checkpoints/stock24_ms"
+  num_workers: 0
+  monitor: "pred"
+
+cache_dir: "cache"

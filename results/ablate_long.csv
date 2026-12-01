@@ -1,0 +1,11 @@
+﻿seed,group,epochs,spatial_strategies,n_params,best_epoch,final_l_p,MAE,RMSE,MAPE,Direction_Accuracy
+42,full,80,rand+tube+block+short+long,2506,50,0.02087,4.8309,11.5325,9.4443,58.7895
+42,no_long,80,rand+tube+block+short,2378,56,0.02014,4.9487,13.6650,7.5970,59.4951
+43,full,80,rand+tube+block+short+long,2506,77,0.02277,4.8661,11.5291,8.9245,59.2032
+43,no_long,80,rand+tube+block+short,2378,76,0.02571,5.5980,16.4715,10.7543,58.5401
+44,full,80,rand+tube+block+short+long,2506,30,0.02841,8.3456,15.2853,18.6358,58.4732
+44,no_long,80,rand+tube+block+short,2378,39,0.03058,9.0397,18.2226,27.0449,58.2056
+45,full,80,rand+tube+block+short+long,2506,45,0.02583,5.1172,11.7009,10.6655,59.5864
+45,no_long,80,rand+tube+block+short,2378,38,0.03113,4.9247,12.4767,10.1432,60.0243
+46,full,80,rand+tube+block+short+long,2506,56,0.02319,4.9501,13.5531,8.6806,58.8564
+46,no_long,80,rand+tube+block+short,2378,31,0.02738,5.6812,16.1905,9.9218,59.1363

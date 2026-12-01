@@ -1,0 +1,54 @@
+# 监督 vs SSL 严谨对比 —— SSL 配对配置（阶段三 B）
+# 与 stock24_best.yaml 完全同构、同超参(embed_dim=8/lr=0.001/enc_depth=1/mask=0.1)、同数据,
+# 唯一差异: use_ssl=true(启用空间+时间自监督辅助损失)。 ckpt 独立目录,不覆盖任何已有实验。
+# 相对路径均基于本配置文件所在目录（configs/）解析
+dataset:
+  source: "npz"
+  root: "../data/stock_data24"
+  name: "stock24"
+  input_window: 20
+  output_window: 5
+  train_ratio: 0.7
+  val_ratio: 0.15
+  time_interval: 86400
+  raw_path: "../data/stock_data24/raw.npy"
+  feature_cols: ["Close", "Volume", "RSI", "MACD", "BB_Position", "ATR", "Returns"]
+  add_technical_indicators: true
+
+model:
+  embed_dim: 8
+  skip_dim: 64
+  lape_dim: 4
+  enc_depth: 1
+  head_dim: 4
+  spatial_heads_per_kind: 1
+  temporal_heads_per_kind: 1
+  mlp_ratio: 2.0
+  drop: 0.1
+  attn_drop: 0.05
+  mask_ratio: 0.1
+  short_lambda: 3
+  long_topk: 5
+  n_prototypes: 4
+  shm_temp: 0.5
+  aug_percent: 0.1
+  use_ssl: true                   # ← 与监督版唯一的结构性差异
+  output_dim: 1
+
+train:
+  epochs: 20
+  batch_size: 16
+  lr: 0.001
+  weight_decay: 0.00001
+  grad_clip: 1.0
+  early_stop_patience: 20
+  use_dwa: false
+  dwa_temp: 4.0
+  ssl_loss_weight: 1.0            # 默认等权；用 --set train.ssl_loss_weight=0.1 等扫描权重
+  log_every: 5
+  device: "cpu"
+  ckpt_dir: "checkpoints/stock24_best_ssl"
+  num_workers: 0
+  monitor: "pred"                 # early stopping 只看预测损失,保证 sup/ssl 口径一致
+
+cache_dir: "cache"

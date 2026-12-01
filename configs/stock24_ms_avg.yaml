@@ -1,0 +1,59 @@
+# 阶段四稳定性实验：多尺度下采样方式 stride → avg
+# 基于 stock24_ms.yaml，唯一差异 ms_downsample: stride → avg
+# 假说：avg 平滑聚合相邻日，粗尺度分支信息更完整，降低卡在劣质平台的概率
+# 关闭 use_multiscale 即退回单尺度；此配置默认关闭稳定修复以保持向后兼容
+dataset:
+  source: "npz"
+  root: "../data/stock_data24"
+  name: "stock24"
+  input_window: 20
+  output_window: 5
+  train_ratio: 0.7
+  val_ratio: 0.15
+  time_interval: 86400
+  raw_path: "../data/stock_data24/raw.npy"
+  feature_cols: ["Close", "Volume", "RSI", "MACD", "BB_Position", "ATR", "Returns"]
+  add_technical_indicators: true
+
+model:
+  embed_dim: 8
+  skip_dim: 64
+  lape_dim: 4
+  enc_depth: 1
+  head_dim: 4
+  spatial_heads_per_kind: 1
+  temporal_heads_per_kind: 1
+  mlp_ratio: 2.0
+  drop: 0.1
+  attn_drop: 0.05
+  mask_ratio: 0.1
+  short_lambda: 3
+  long_topk: 5
+  n_prototypes: 4
+  shm_temp: 0.5
+  aug_percent: 0.1
+  use_ssl: false
+  output_dim: 1
+  use_multiscale: true
+  ms_scales: [1, 2, 4]
+  ms_aggregate: "gate"
+  ms_downsample: "avg"           # ← 唯一差异：平滑聚合替代 stride 采样
+  ms_coarse_depth: 1
+
+train:
+  epochs: 20
+  batch_size: 16
+  lr: 0.001
+  weight_decay: 0.00001
+  grad_clip: 1.0
+  early_stop_patience: 20
+  use_dwa: false
+  dwa_temp: 4.0
+  ssl_loss_weight: 1.0
+  log_every: 5
+  device: "cpu"
+  ckpt_dir: "checkpoints/stock24_ms_avg"
+  num_workers: 0
+  monitor: "pred"
+
+cache_dir: "cache"

@@ -1,0 +1,25 @@
+# ============================================================
+# stock_prediction —— SSL-STMFormer 金融时序迁移版依赖
+# 已在 Python 3.13.9 + torch 2.13.0+cpu 环境验证可跑通
+# ============================================================
+
+# --- 核心依赖（训练 / 测试必需）---
+numpy==2.3.5
+pandas==2.3.3
+PyYAML==6.0.3
+tqdm==4.67.1
+
+# torch 请单独装 CPU 版（见运行说明），命令：
+#   pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu
+# （PyPI 默认源装的是带 CUDA 的大包，无 GPU 机器没必要）
+
+# --- 数据抓取依赖（仅当用 prepare_stock_data.py 重新拉数据时才需要）---
+akshare==1.20.65       # A 股数据源；脚本已兼容 1.20.46+ 的接口更名
+# yfinance>=0.2        # 美股 / 备用数据源（当前未用）
+
+# 说明：
+# 1) 长程 DTW 掩码已改用 numpy 实现的 stock_dtw_matrix()，无需 fastdtw
+# 2) main.py 已内置 KMP_DUPLICATE_LIB_OK，遇到 OpenMP 冲突无需手动设置
+# 3) akshare 1.20.46+ 把 stock_zh_a_hist 更名为 stock_zh_a_hist_em；
+#    prepare_stock_data.py 已做版本兼容，并默认用腾讯源 stock_zh_a_hist_tx
+#    （东方财富 em 源连续请求 20+ 只会触发限流，腾讯源更稳定）
